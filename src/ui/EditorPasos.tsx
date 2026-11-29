@@ -146,7 +146,7 @@ export default function EditorPasos({
             datos={datos}
             esPrimeroMovible={i === 0 || !puedeMover(lista[i - 1])}
             esUltimoMovible={i === lista.length - 1 || !puedeMover(lista[i + 1])}
-            onGuardar={(nombre, emoji) => actuar(() => renombrarPaso(repo, datos, p, nombre, emoji))}
+            onGuardar={(nombre, emoji, fuente) => actuar(() => renombrarPaso(repo, datos, p, nombre, emoji, fuente))}
             onMover={(dir) => actuar(() => moverPaso(repo, datos, p, dir))}
             onBorrar={() => actuar(() => borrarPasoAccion(repo, datos, p))}
           />
@@ -197,13 +197,21 @@ function FilaPasoEditor({
   datos: DatosMinisterio;
   esPrimeroMovible: boolean;
   esUltimoMovible: boolean;
-  onGuardar: (nombre: string, emoji: string) => Promise<void>;
+  onGuardar: (nombre: string, emoji: string, fuente?: Paso['fuente']) => Promise<void>;
   onMover: (dir: -1 | 1) => Promise<void>;
   onBorrar: () => Promise<void>;
 }) {
   const [nombre, setNombre] = useState(paso.nombre);
   const [emoji, setEmoji] = useState(paso.emoji);
-  const sucio = nombre.trim() !== paso.nombre || emoji.trim() !== paso.emoji;
+  const [fuente, setFuente] = useState<Paso['fuente']>(paso.fuente ?? 'manual');
+  // Solo los pasos «a mano» pueden pasar a cumplirse solos (hoy: por
+  // estar en un Oikos), y volver. Los de fuente viva fija no se tocan.
+  const conFuente =
+    paso.ambito === 'miembros' && (paso.fuente === 'manual' || paso.fuente === 'oikos');
+  const sucio =
+    nombre.trim() !== paso.nombre ||
+    emoji.trim() !== paso.emoji ||
+    (conFuente && fuente !== paso.fuente);
   const movible = puedeMover(paso);
   const borrado = puedeBorrarPaso(datos, paso);
   const uso = usoDelPaso(datos, paso);
@@ -218,7 +226,9 @@ function FilaPasoEditor({
             : 'camino'
       : paso.fuente === 'manual'
         ? 'manual'
-        : 'se cumple solo';
+        : paso.fuente === 'oikos'
+          ? 'solo · Oikos'
+          : 'se cumple solo';
 
   return (
     <li className="paso-fila-editor">
@@ -234,6 +244,19 @@ function FilaPasoEditor({
         {paso.protegido ? ' 🔒' : ''}
         {uso > 0 ? ` · ${uso} en uso` : ''}
       </span>
+      {conFuente && (
+        <label className="tenue">
+          Se cumple{' '}
+          <select
+            value={fuente}
+            onChange={(e) => setFuente(e.target.value as Paso['fuente'])}
+            aria-label={`Cómo se cumple ${paso.nombre}`}
+          >
+            <option value="manual">A mano</option>
+            <option value="oikos">Solo, al estar en un Oikos</option>
+          </select>
+        </label>
+      )}
       <button
         type="button"
         className="btn"
@@ -253,7 +276,11 @@ function FilaPasoEditor({
         ▼
       </button>
       {sucio && (
-        <button type="button" className="btn btn-dorado" onClick={() => void onGuardar(nombre, emoji)}>
+        <button
+          type="button"
+          className="btn btn-dorado"
+          onClick={() => void onGuardar(nombre, emoji, conFuente ? fuente : undefined)}
+        >
           ✓ Guardar
         </button>
       )}

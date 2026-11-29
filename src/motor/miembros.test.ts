@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PM_DIEZMO, PM_GRUPO } from '../modelo/catalogo';
+import type { DatosMinisterio, Paso } from '../modelo/tipos';
 import { escaleraDeMiembro, estaEnElPaso, tarjetasDeMiembros } from './miembros';
 import { CASO_2026 } from './casos';
 
@@ -35,6 +36,42 @@ describe('la escalera de Miembros (Grupo → Diezmador → Academia → Minister
     expect(estaEnElPaso(CASO_2026, miembro('m7'), 'pm-academia')).toBe(true);
     expect(estaEnElPaso(CASO_2026, miembro('m7'), PM_DIEZMO)).toBe(false);
     expect(estaEnElPaso(CASO_2026, miembro('m7'), 'completa')).toBe(false);
+  });
+});
+
+describe('el paso que se cumple solo al estar en un Oikos (fuente oikos)', () => {
+  const pasoOikos: Paso = {
+    id: 'pm-oikos', ambito: 'miembros', nombre: 'Comunión-Oikos', emoji: '📌', orden: 1, fuente: 'oikos',
+  };
+  const datos: DatosMinisterio = {
+    personas: [
+      { id: 'p1', nombre: 'Ana', apellidos: 'Paz', grupoIds: ['g-oikos'] },
+      { id: 'p2', nombre: 'Beto', apellidos: 'Río', grupoIds: ['g-iglesia'] },
+    ],
+    conversiones: [],
+    miembros: [
+      { id: 'm1', personaId: 'p1', estado: 'Activo', fechaIngreso: '2026-01-01' },
+      { id: 'm2', personaId: 'p2', estado: 'Activo', fechaIngreso: '2026-01-01' },
+    ],
+    estudiantes: [], diezmadores: [], aportes: [], beneficiarios: [], hitos: [], asignaciones: [],
+    grupos: [
+      { id: 'g-oikos', nombre: 'OIKOS ALICIA', tipo: 'Oikos' },
+      { id: 'g-iglesia', nombre: 'IGLESIA 120 Y 51', tipo: 'Iglesia' },
+    ],
+    evangelismos: [], colaboradores: [], aportesRed: [], campanas: [], entregas: [], reuniones: [],
+    academias: [], encuentros: [], ministerios: [],
+    pasos: [pasoOikos],
+  };
+
+  it('se enciende al entrar al Oikos y se apaga al salir de él', () => {
+    expect(escaleraDeMiembro(datos, datos.miembros[0]).estados[0].cumplido).toBe(true);
+    // Beto está en la Iglesia pero en ningún Oikos: no se cumple.
+    expect(escaleraDeMiembro(datos, datos.miembros[1]).estados[0].cumplido).toBe(false);
+    const fuera: DatosMinisterio = {
+      ...datos,
+      personas: [{ ...datos.personas[0], grupoIds: [] }, datos.personas[1]],
+    };
+    expect(escaleraDeMiembro(fuera, fuera.miembros[0]).estados[0].cumplido).toBe(false);
   });
 });
 

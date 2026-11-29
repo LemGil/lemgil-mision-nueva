@@ -37,6 +37,7 @@ export type RolPasoMision = 'inicio' | 'camino' | 'gozne' | 'salida';
 /** De dónde se cumple un paso de la escalera de Miembros (su fuente viva). */
 export type FuentePasoMiembro =
   | 'grupo'
+  | 'oikos'
   | 'diezmo'
   | 'academia'
   | 'ministerio'

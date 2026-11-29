@@ -7,7 +7,7 @@
 // de estados: su fecha común es el ingreso).
 
 import { pasosDeMiembros } from '../modelo/catalogo';
-import { idsGruposDe } from './gruposVista';
+import { esOikos, gruposDePersona, idsGruposDe } from './gruposVista';
 import type { DatosMinisterio, Miembro, Paso } from '../modelo/tipos';
 
 export interface EstadoPaso {
@@ -41,6 +41,10 @@ export function escaleraDeMiembro(datos: DatosMinisterio, miembro: Miembro): Esc
     switch (paso.fuente) {
       case 'grupo':
         return idsGruposDe(datos, miembro.personaId).length > 0;
+      case 'oikos':
+        // Se cumple solo mientras la persona está en un Oikos;
+        // al salir de todos, se apaga solo (palabra de LemGil).
+        return gruposDePersona(datos, miembro.personaId).some((g) => esOikos(g));
       case 'diezmo':
         return diezmadoresActivos.has(miembro.personaId);
       case 'academia':

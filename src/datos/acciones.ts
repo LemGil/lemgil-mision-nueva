@@ -1150,13 +1150,19 @@ export async function renombrarPaso(
   paso: Paso,
   nombre: string,
   emoji: string,
+  fuente?: Paso['fuente'],
 ): Promise<void> {
   const limpio = nombre.trim();
   if (!limpio) throw new Error('El paso necesita un nombre.');
   if (nombreRepetido(datos.pasos, paso.ambito, limpio, paso.id)) {
     throw new Error(`Ya hay un paso llamado «${limpio}» en este ámbito.`);
   }
-  await repo.guardar('pasos', { ...paso, nombre: limpio, emoji: emoji.trim() || paso.emoji });
+  await repo.guardar('pasos', {
+    ...paso,
+    nombre: limpio,
+    emoji: emoji.trim() || paso.emoji,
+    ...(fuente ? { fuente } : {}),
+  });
 }
 
 /** Sube o baja un paso un lugar (las reglas de quién puede moverse
