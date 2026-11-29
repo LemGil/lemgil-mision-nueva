@@ -204,10 +204,12 @@ function FilaPasoEditor({
   const [nombre, setNombre] = useState(paso.nombre);
   const [emoji, setEmoji] = useState(paso.emoji);
   const [fuente, setFuente] = useState<Paso['fuente']>(paso.fuente ?? 'manual');
-  // Solo los pasos «a mano» pueden pasar a cumplirse solos (hoy: por
-  // estar en un Oikos), y volver. Los de fuente viva fija no se tocan.
+  // El «cumplirse solo al estar en un Oikos» es SOLO del paso del
+  // Oikos (palabra de LemGil): los demás pasos manuales — los del
+  // Espíritu Santo — son siempre a mano y ni ofrecen el cambio.
   const conFuente =
-    paso.ambito === 'miembros' && (paso.fuente === 'manual' || paso.fuente === 'oikos');
+    paso.ambito === 'miembros' &&
+    (paso.fuente === 'oikos' || (paso.fuente === 'manual' && /oiko/i.test(paso.nombre)));
   const sucio =
     nombre.trim() !== paso.nombre ||
     emoji.trim() !== paso.emoji ||
