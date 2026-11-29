@@ -11,6 +11,81 @@ import {
 import BorrarBoton from './BorrarBoton';
 import Modal from './Modal';
 
+/** Los iconos a elegir tocando, sin teclear: los de la casa y los
+ * del camino del Espíritu. Siempre queda el campo libre para otro. */
+const ICONOS = [
+  '🙏', '🤲', '🙌', '✋', '👥', '🧑‍🤝‍🧑', '🌾', '🎓', '⛪', '📖',
+  '💧', '🔥', '🕊️', '⭐', '🌟', '🌱', '🏠', '🏡', '🤝', '❤️',
+  '✝️', '🕆', '👑', '🛡️', '💡', '🎵', '🎶', '🍞', '🍇', '🕯️',
+  '🌍', '📌', '📚', '🎁', '⚓', '🌈', '☀️', '🔑', '🗝️', '🌊',
+  '🐑', '🚪', '🧳', '🌳', '🪜', '🏘️',
+];
+
+/** El botón del icono con su rejilla: tocar el botón abre los
+ * iconos; tocar uno lo elige. También admite otro emoji escrito. */
+function SelectorEmoji({
+  valor,
+  onCambiar,
+}: {
+  valor: string;
+  onCambiar: (emoji: string) => void;
+}) {
+  const [abierto, setAbierto] = useState(false);
+  const [otro, setOtro] = useState('');
+  return (
+    <>
+      <button
+        type="button"
+        className="btn paso-emoji-btn"
+        title="Elegir el icono"
+        onClick={() => setAbierto((v) => !v)}
+      >
+        {valor || '•'}
+      </button>
+      {abierto && (
+        <div className="emoji-panel">
+          <div className="emoji-grid">
+            <button
+              type="button"
+              className="emoji-opcion"
+              title="Sin icono"
+              onClick={() => {
+                onCambiar('');
+                setAbierto(false);
+              }}
+            >
+              •
+            </button>
+            {ICONOS.map((ic) => (
+              <button
+                key={ic}
+                type="button"
+                className="emoji-opcion"
+                onClick={() => {
+                  onCambiar(ic);
+                  setAbierto(false);
+                }}
+              >
+                {ic}
+              </button>
+            ))}
+          </div>
+          <input
+            className="emoji-otro"
+            value={otro}
+            placeholder="Otro emoji… escríbelo o pégalo aquí"
+            onChange={(e) => {
+              setOtro(e.target.value);
+              const v = e.target.value.trim();
+              if (v) onCambiar(v);
+            }}
+          />
+        </div>
+      )}
+    </>
+  );
+}
+
 /** La ventana para editar los pasos de un ámbito (Misión o Miembros):
  * nombre, emoji y orden de cada paso, pasos nuevos y bajas — con las
  * protecciones del modelo: lo protegido y lo que está en uso no se
@@ -85,10 +160,12 @@ export default function EditorPasos({
       </div>
       {mostrarNuevo && (
         <div className="form-grid">
-          <label>
-            Emoji
-            <input value={nuevoEmoji} onChange={(e) => setNuevoEmoji(e.target.value)} placeholder="•" />
-          </label>
+          <div>
+            <span className="tenue">Icono — toca para elegir</span>
+            <div className="form-fila">
+              <SelectorEmoji valor={nuevoEmoji} onCambiar={setNuevoEmoji} />
+            </div>
+          </div>
           <label>
             Nombre del paso
             <input value={nuevoNombre} onChange={(e) => setNuevoNombre(e.target.value)} placeholder="Nombre…" />
@@ -145,12 +222,7 @@ function FilaPasoEditor({
 
   return (
     <li className="paso-fila-editor">
-      <input
-        className="paso-emoji"
-        value={emoji}
-        onChange={(e) => setEmoji(e.target.value)}
-        aria-label={`Emoji de ${paso.nombre}`}
-      />
+      <SelectorEmoji valor={emoji} onCambiar={setEmoji} />
       <input
         className="paso-nombre"
         value={nombre}

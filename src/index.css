@@ -552,6 +552,44 @@ input, select, textarea {
   min-width: 130px;
 }
 
+/* — El selector de iconos del editor de pasos: una rejilla para
+ * elegir el emoji tocándolo, sin tener que teclearlo. — */
+.paso-emoji-btn {
+  width: 60px;
+  text-align: center;
+  font-size: 18px;
+}
+.emoji-panel {
+  flex-basis: 100%;
+  background: var(--superficie-2);
+  border: 1px solid var(--dorado);
+  border-radius: 10px;
+  padding: var(--esp-2);
+  margin-top: var(--esp-1);
+}
+.emoji-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.emoji-opcion {
+  font-size: 20px;
+  line-height: 1;
+  padding: 6px 7px;
+  background: var(--superficie);
+  border: 1px solid #e3dcc8;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.emoji-opcion:hover {
+  border-color: var(--dorado);
+  background: var(--oro-suave);
+}
+.emoji-otro {
+  margin-top: var(--esp-2);
+  width: 100%;
+}
+
 /* — La tarjeta rica del grupo (2026-11-20, como la app de siempre). — */
 .tarjeta-cabecera {
   display: flex;
